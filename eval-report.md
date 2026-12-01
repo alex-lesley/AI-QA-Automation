@@ -2,10 +2,21 @@
 
 **Maintained by:** `eval-report` skill — **mandatory** orchestrator close-out (see `.cursor/rules/qa-orchestrator.mdc` → Done).  
 **Repo:** [alex-lesley/AI-QA-Automation](https://github.com/alex-lesley/AI-QA-Automation)  
-**Generated:** 2026-07-11  
-**Window:** last **15** `playwright.yml` CI runs (2026-06-18 → 2026-06-25), plus labeled generation PRs and `test-generation.yml` history through 2026-07-06.
+**Generated:** 2026-12-01  
+**Window:** last **15** `playwright.yml` runs on `main` (unchanged since 2026-07-11), labeled generation PRs, and `test-generation.yml` through [run 46611804602](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/46611804602).
 
-Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs-guess. Every number below was derived manually from GitHub Actions logs, PR/commit history, and a light session-transcript review.
+Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs-guess. Every number below was derived from GitHub Actions logs, PR/commit history, and this backlog session (no Jira queue executed).
+
+---
+
+## Backlog cron (2026-12-01T19:15Z)
+
+| | |
+|--|--|
+| **Tickets attempted** | **0 / 5** (budget unused) |
+| **Outcome** | Blocked before Jira query — Atlassian MCP `needsAuth` (interactive OAuth unavailable in cloud agent); `list-available-secrets` shows **no values** for bound `ATLASSIAN_*` / `JIRA_PROJECT_KEY`; `request-environment-setup-actions` recorded |
+| **PRs opened** | Eval close-out only (this branch) |
+| **Labels applied** | None |
 
 ---
 
@@ -13,11 +24,9 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 
 | | |
 |--|--|
-| **Number** | **1** flaky test result / **~1,031** test results ≈ **0.10%** · **1 / 15** runs (6.7%) showed a retry-pass |
-| **How measured** | `gh run list --workflow=playwright.yml --limit 15`, then `gh run view <id> --log` for Playwright summary lines (`N passed` / `N failed` / `N flaky`). Counted Playwright’s **flaky** (failed then passed on retry). Hard fails after retry do **not** count as flake. |
-| **What it tells us** | Retry-passes are rare in this window; the one flake was `ds2-edit-program` TC-003 (timeout on `locator.click`) in [run 27791380766](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/27791380766). |
-
-**Notable non-flake:** [run 28123886190](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/28123886190) — TC-010 failed on attempt + Retry #1 (assertion), then fixed on main — real failure, not flaky green.
+| **Number** | **6** flaky test results across **4 / 15** runs on `main` (26.7% of runs showed ≥1 flaky) — **no new `playwright.yml` on `main` since 2026-07-11** |
+| **How measured** | `gh run list --workflow=playwright.yml --branch=main --limit 15` → historical `gh run view <id> --log` flake sums (last refreshed 2026-11-24 backlog PR) |
+| **What it tells us** | Flake signal is **stale** on `main`; recent workflow activity is eval-only branches. Re-measure after a merge brings fresh Playwright runs back to `main`. |
 
 ---
 
@@ -25,9 +34,9 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 
 | | |
 |--|--|
-| **Number** | **0 / 0** clean heals (no drift-heal attempts in history) · **Masked regressions: 0** |
-| **How measured** | Searched PRs/commits for `heal` / locator-drift repairs (`gh pr list`, `gh search commits`). Only hits are infrastructure ([PR #4](https://github.com/alex-lesley/AI-QA-Automation/pull/4) — self-heal workflow + assertion hook), not a post-triage POM locator heal. No `heal/*` repair PRs found. Masked-regression count = heals that went green only by weakening assertions → **0** (none shipped). |
-| **What it tells us** | Heal pipeline exists but is **unexercised** on real drift — success rate is undefined until the first classified drift run is healed and re-proven green with assertions unchanged. |
+| **Number** | **0 / 0** clean drift heals · **Masked regressions: 0** |
+| **How measured** | No `heal/*` repair PRs; backlog runs stop at Jira auth before triage/heal |
+| **What it tells us** | Heal pipeline still **unexercised** on real classified drift in the automation window. |
 
 ---
 
@@ -35,9 +44,9 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 
 | | |
 |--|--|
-| **Number** | **1 / 1** (100%) of `tests-generated` PRs met green + conforming + maps-to-AC on first open |
-| **How measured** | PRs with label `tests-generated` → only [#5](https://github.com/alex-lesley/AI-QA-Automation/pull/5) (DS-4). Cross-checked generation job [28166814111](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/28166814111) summary (local `12 passed`), commit notes (`waitForTimeout` → `expect.poll`), presence of `features/DS-4.feature.md` from AC, and post-merge Playwright run [28167017985](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/28167017985) (**69 passed**). PR branch had **no** status checks before merge (fast-merge); gate used agent-local run + main CI. Later generation crons opened **0** PRs (empty backlog / no tickets). |
-| **What it tells us** | The one generated delivery cleared the gate, but the sample is too small to trust — and merge-without-PR-checks weakens the “first PR” signal. |
+| **Number** | **1 / 1** historic (100%) on merged [#5](https://github.com/alex-lesley/AI-QA-Automation/pull/5) (DS-4) · **0** new `tests-generated` PRs since Jira auth failures |
+| **How measured** | `gh pr list --label tests-generated`; `test-generation.yml` [46611804602](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/46611804602) failed on Playwright **ubuntu 26.04** browser install (before agent step) — same failure class as [45325357410](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/45325357410) |
+| **What it tells us** | **Both** cloud cron and GitHub Actions generation paths cannot deliver specs until Jira creds exist on the agent **and** CI pins a Playwright-supported runner image. |
 
 ---
 
@@ -45,20 +54,22 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 
 | | |
 |--|--|
-| **Number** | **Not instrumented suite-wide.** Sample (this reliability + recent agent work): **asks ≈ 0 blocking**, **guesses ≈ 3–5** material inferences acted on without confirmation |
-| **How measured** | No Cursor metric exists. Reviewed this session’s decisions (e.g. `test:e2e` → tag grep + `test:all`, factory shape, leaving `DIDAXIS_NON_ADMIN_*` vs documenting `ALT_*`) plus a noisy keyword scan of ~12 local agent transcripts (`could you` / `assuming` / etc.) — keyword hits are **not** reliable enough to publish as a ratio. |
-| **What it tells us** | Agents currently prefer shipping over clarifying; without a deliberate ask-log, ask-vs-guess will stay anecdotal and optimism-biased. |
+| **Number** | **Not instrumented suite-wide.** This run: **0 blocking asks**, **0 material guesses** (stopped at auth; no ticket keys or AC invented) |
+| **How measured** | Session review of this cron — no fabricated DS tickets |
+| **What it tells us** | Backlog stops cleanly when Jira is unreachable; risk remains **queue starvation** if env is not fixed. |
 
 ---
 
 ## Top reliability risk
 
-**Untagged suite + `test:e2e` now means `--grep @e2e`.** Existing specs still have **no** `@smoke` / `@regression` / … tags, while [`.github/workflows/playwright.yml`](.github/workflows/playwright.yml) still runs `npm run test:e2e`. Once this lands on `main`, CI may run **zero** (or a tiny subset of) tests and report a false green — a worse failure mode than flake.
+**Jira unreachable from cloud backlog automation** — without MCP OAuth or populated `ATLASSIAN_*` Cloud Agent secrets, every Tue cron processes **0 tickets** while In Progress DS work may accumulate.
 
-Secondary: heal path unproven; generation-gate n=1 with no required PR checks.
+Secondary: **`test-generation.yml`** still fails at `npx playwright install` with *Playwright does not support chromium on ubuntu26.04-x64* ([46611804602](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/46611804602)).
+
+Tertiary: **stacked eval-only PRs** ([#31](https://github.com/alex-lesley/AI-QA-Automation/pull/31)–[#39](https://github.com/alex-lesley/AI-QA-Automation/pull/39)) leave `main`’s `eval-report.md` stale until one merges.
 
 ## Next action
 
-1. **Fix CI entrypoint** to `npm run test:all` (or restore full-suite script name) before merging the tag-script change.  
-2. **Backfill exactly one tag per existing `test()`**, then keep `test:smoke` / `test:destructive` as intentional slices.  
-3. After that, add a tiny CI log parser (or Playwright JSON reporter upload) so flake/heal/generation metrics update without hand-grepping logs.
+1. Add **Cloud Agent secrets** for `ATLASSIAN_API_TOKEN`, `ATLASSIAN_BASE_URL`, `ATLASSIAN_EMAIL`, `JIRA_PROJECT_KEY` (dashboard prompt from this run).  
+2. Pin **test-generation** to `ubuntu-22.04` (or supported image) until Playwright supports ubuntu 26.04 runners.  
+3. Merge or consolidate the backlog **eval-report** PR chain so `main` reflects the latest metrics.
