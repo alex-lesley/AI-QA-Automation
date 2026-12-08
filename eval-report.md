@@ -2,10 +2,10 @@
 
 **Maintained by:** `eval-report` skill — **mandatory** orchestrator close-out (see `.cursor/rules/qa-orchestrator.mdc` → Done).  
 **Repo:** [alex-lesley/AI-QA-Automation](https://github.com/alex-lesley/AI-QA-Automation)  
-**Generated:** 2026-07-11  
-**Window:** last **15** `playwright.yml` CI runs (2026-06-18 → 2026-06-25), plus labeled generation PRs and `test-generation.yml` history through 2026-07-06.
+**Generated:** 2026-12-08 (Tue backlog cron `15 19 * * 2`)  
+**Window:** last **15** `playwright.yml` CI runs (2026-10-26 → 2026-12-01), labeled generation PRs, and this automation session.
 
-Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs-guess. Every number below was derived manually from GitHub Actions logs, PR/commit history, and a light session-transcript review.
+Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs-guess. Every number below was derived manually from GitHub Actions logs, PR/commit history, and this session.
 
 ---
 
@@ -13,11 +13,9 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 
 | | |
 |--|--|
-| **Number** | **1** flaky test result / **~1,031** test results ≈ **0.10%** · **1 / 15** runs (6.7%) showed a retry-pass |
-| **How measured** | `gh run list --workflow=playwright.yml --limit 15`, then `gh run view <id> --log` for Playwright summary lines (`N passed` / `N failed` / `N flaky`). Counted Playwright’s **flaky** (failed then passed on retry). Hard fails after retry do **not** count as flake. |
-| **What it tells us** | Retry-passes are rare in this window; the one flake was `ds2-edit-program` TC-003 (timeout on `locator.click`) in [run 27791380766](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/27791380766). |
-
-**Notable non-flake:** [run 28123886190](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/28123886190) — TC-010 failed on attempt + Retry #1 (assertion), then fixed on main — real failure, not flaky green.
+| **Number** | **6** flaky test results across **4 / 15** runs (26.7% of runs showed ≥1 retry-pass) |
+| **How measured** | `gh run list --workflow=playwright.yml --limit 15` → `gh run view <id> --log` for Playwright summary (`N flaky`). Runs with flake: [45468778115](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/45468778115) (1), [44157585349](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/44157585349) (3), [42884338639](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/42884338639) (1), [41701844065](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/41701844065) (1). Total pass count not re-aggregated across shards — use flake **count** and **runs-with-flake** as the actionable signal. |
+| **What it tells us** | Retry-passes still occur on `@smoke` / `@sanity` slices; most recent green smoke run [46724356123](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/46724356123) had **0** flaky. |
 
 ---
 
@@ -25,9 +23,9 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 
 | | |
 |--|--|
-| **Number** | **0 / 0** clean heals (no drift-heal attempts in history) · **Masked regressions: 0** |
-| **How measured** | Searched PRs/commits for `heal` / locator-drift repairs (`gh pr list`, `gh search commits`). Only hits are infrastructure ([PR #4](https://github.com/alex-lesley/AI-QA-Automation/pull/4) — self-heal workflow + assertion hook), not a post-triage POM locator heal. No `heal/*` repair PRs found. Masked-regression count = heals that went green only by weakening assertions → **0** (none shipped). |
-| **What it tells us** | Heal pipeline exists but is **unexercised** on real drift — success rate is undefined until the first classified drift run is healed and re-proven green with assertions unchanged. |
+| **Number** | **0 / 0** clean drift heals · **Masked regressions: 0** |
+| **How measured** | `gh pr list` / search for `heal/*` repair PRs and post-triage POM-only locator fixes. None found beyond infrastructure ([PR #4](https://github.com/alex-lesley/AI-QA-Automation/pull/4)). |
+| **What it tells us** | Heal pipeline remains **unexercised** on real drift; success rate undefined until first classified drift heal is proven green with assertions unchanged. |
 
 ---
 
@@ -36,8 +34,8 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 | | |
 |--|--|
 | **Number** | **1 / 1** (100%) of `tests-generated` PRs met green + conforming + maps-to-AC on first open |
-| **How measured** | PRs with label `tests-generated` → only [#5](https://github.com/alex-lesley/AI-QA-Automation/pull/5) (DS-4). Cross-checked generation job [28166814111](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/28166814111) summary (local `12 passed`), commit notes (`waitForTimeout` → `expect.poll`), presence of `features/DS-4.feature.md` from AC, and post-merge Playwright run [28167017985](https://github.com/alex-lesley/AI-QA-Automation/actions/runs/28167017985) (**69 passed**). PR branch had **no** status checks before merge (fast-merge); gate used agent-local run + main CI. Later generation crons opened **0** PRs (empty backlog / no tickets). |
-| **What it tells us** | The one generated delivery cleared the gate, but the sample is too small to trust — and merge-without-PR-checks weakens the “first PR” signal. |
+| **How measured** | `gh pr list --label tests-generated` → only merged [#5](https://github.com/alex-lesley/AI-QA-Automation/pull/5) (DS-4). **This backlog run:** **0** new generation PRs (Jira blocked — see below). |
+| **What it tells us** | Historical gate still n=1. Eight consecutive Tue crons (2026-10-27 → 2026-12-08) processed **0** tickets because Jira cannot be queried from cloud pods. |
 
 ---
 
@@ -45,20 +43,31 @@ Cursor has **no built-in telemetry** for flake, heal, generation-gate, or ask-vs
 
 | | |
 |--|--|
-| **Number** | **Not instrumented suite-wide.** Sample (this reliability + recent agent work): **asks ≈ 0 blocking**, **guesses ≈ 3–5** material inferences acted on without confirmation |
-| **How measured** | No Cursor metric exists. Reviewed this session’s decisions (e.g. `test:e2e` → tag grep + `test:all`, factory shape, leaving `DIDAXIS_NON_ADMIN_*` vs documenting `ALT_*`) plus a noisy keyword scan of ~12 local agent transcripts (`could you` / `assuming` / etc.) — keyword hits are **not** reliable enough to publish as a ratio. |
-| **What it tells us** | Agents currently prefer shipping over clarifying; without a deliberate ask-log, ask-vs-guess will stay anecdotal and optimism-biased. |
+| **Number** | **Not instrumented suite-wide.** This session: **0** blocking asks, **0** material guesses acted on (stopped at auth blocker) |
+| **How measured** | Session review — no ticket AC to infer; did not invent Jira issues or env secrets. |
+| **What it tells us** | Blocked runs avoid guess-based test generation; restoring Jira access is the gating item before ask-vs-guess matters again. |
+
+---
+
+## Backlog run summary (2026-12-08T19:17Z)
+
+| Item | Result |
+|------|--------|
+| **Tickets attempted** | **0 / 5** budget |
+| **Queue** | JQL `project = DS AND status = "In Progress" AND labels != tests-generated` — **not executed** |
+| **Blocker** | Atlassian MCP `needsAuth`; interactive `mcp_auth` unavailable in cloud agents; no `ATLASSIAN_*` env on pod |
+| **Memory: completed tickets** | DS-1, DS-2, DS-3, DS-4, DS-5, DS-119, DS-120, DS-129, DS-131, DS-177 (tests-generated on Jira — unverified this run) |
 
 ---
 
 ## Top reliability risk
 
-**Untagged suite + `test:e2e` now means `--grep @e2e`.** Existing specs still have **no** `@smoke` / `@regression` / … tags, while [`.github/workflows/playwright.yml`](.github/workflows/playwright.yml) still runs `npm run test:e2e`. Once this lands on `main`, CI may run **zero** (or a tiny subset of) tests and report a false green — a worse failure mode than flake.
+**Backlog automation cannot reach Jira.** Without Atlassian MCP sign-in (desktop IDE) or team secrets (`ATLASSIAN_API_TOKEN`, `ATLASSIAN_EMAIL`, `ATLASSIAN_BASE_URL`) on the Cloud Agent environment, every cron exits at step 0 — no new specs, no `tests-generated` labels, stale coverage vs. active DS stories.
 
-Secondary: heal path unproven; generation-gate n=1 with no required PR checks.
+Secondary: generation-gate sample size still n=1; heal path unproven.
 
 ## Next action
 
-1. **Fix CI entrypoint** to `npm run test:all` (or restore full-suite script name) before merging the tag-script change.  
-2. **Backfill exactly one tag per existing `test()`**, then keep `test:smoke` / `test:destructive` as intentional slices.  
-3. After that, add a tiny CI log parser (or Playwright JSON reporter upload) so flake/heal/generation metrics update without hand-grepping logs.
+1. **Unblock Jira:** Sign in to Atlassian MCP in Cursor desktop **or** add the three `ATLASSIAN_*` secrets to the Cloud Agent environment / GitHub `test-generation` environment.  
+2. Re-run backlog cron; process up to 5 In Progress tickets without `tests-generated`.  
+3. (Ongoing) Add CI log/JSON reporter upload so flake counts update without hand-grepping 15 runs.
